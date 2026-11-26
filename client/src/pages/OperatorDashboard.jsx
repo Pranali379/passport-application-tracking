@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
-import axios from "axios";
+import api from "../api/axios";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -13,39 +13,38 @@ export default function OperatorDashboard() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  useEffect(() => {
-    async function fetchApplications() {
-      const token = sessionStorage.getItem("token");
 
-      if (!token) {
-        setError("Authentication token not found. Please log in again.");
-        setLoading(false);
-        return;
-      }
+useEffect(() => {
+  async function fetchApplications() {
+    const token = sessionStorage.getItem("token");
 
-      try {
-        const response = await axios.get(
-          "http://localhost:5000/api/applications/operator/all",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        setApplications(response.data.applications || []);
-      } catch (err) {
-        setError(
-          err.response?.data?.message ||
-            "Failed to load applications."
-        );
-      } finally {
-        setLoading(false);
-      }
+    if (!token) {
+      setError("Authentication token not found. Please log in again.");
+      setLoading(false);
+      return;
     }
 
-    fetchApplications();
-  }, []);
+    try {
+      const response = await api.get(
+        "/applications/operator/all"
+      );
+
+      setApplications(response.data.applications || []);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          "Failed to load applications."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  fetchApplications();
+}, []);
+
+
+
 
   const filteredApplications = useMemo(() => {
     return applications.filter((app) => {
